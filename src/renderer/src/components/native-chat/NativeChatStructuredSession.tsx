@@ -1,3 +1,4 @@
+import { useNativeChatMcpAppChat } from './mcp-apps/native-chat-mcp-app-chat'
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
@@ -194,6 +195,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     reveal: submits,
     sendBlockedReason: hostSendGate.sendBlockedReason ?? install.sendBlockedReason
   })
+  const mcpAppChat = useNativeChatMcpAppChat(transport, activeAgent, controller.hostWork)
   const continuation = useNativeChatInterruptedContinuation({
     ...controller,
     target: props.target,
@@ -292,6 +294,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 // A rewind or a /clear replaces the conversation; switching chats reuses the list.
                                 key={transcriptResetCount}
                                 paneKey={paneKey}
+                                mcpAppChat={mcpAppChat}
                                 ref={submits.messageListRef}
                                 session={session}
                                 journalItems={controller.journalItems}
