@@ -96,11 +96,13 @@ class ClaudeMcpToolIndex {
 
   constructor(private readonly mcp: ClaudeMcpControls) {}
 
-  async lookup(name: string): Promise<ClaudeMcpToolEntry | null> {
+  /** `fresh` lists again unless the last listing is recent, so an app's call sees a tool's current
+   *  visibility, not the one first listed for this connection. */
+  async lookup(name: string, fresh = false): Promise<ClaudeMcpToolEntry | null> {
     const missedAt = this.missing.get(name)
     if (
-      !this.entries.has(name) &&
-      (missedAt === undefined || Date.now() - missedAt >= MISSING_RETRY_MS) &&
+      (fresh || !this.entries.has(name)) &&
+      (fresh || missedAt === undefined || Date.now() - missedAt >= MISSING_RETRY_MS) &&
       Date.now() - this.listedAt >= STATUS_REFRESH_MS
     ) {
       await this.list()
@@ -126,9 +128,10 @@ class ClaudeMcpToolIndex {
           this.missing.clear()
         }
         this.entries = entries
+        // Only a listing that answered is fresh; a failed one rejects, so no call runs on old entries.
+        this.listedAt = Date.now()
       })
       .finally(() => {
-        this.listedAt = Date.now()
         this.listing = null
       })
     return this.listing
