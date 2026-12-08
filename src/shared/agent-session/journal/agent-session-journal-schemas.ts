@@ -27,6 +27,7 @@ import {
   type AgentJournalRenderItem
 } from './agent-session-journal-types'
 import { FreeTextInput } from './agent-session-journal-free-text-input-schema'
+import { BlockMcpApp, JournalMcpApp } from './agent-session-journal-mcp-app-schema'
 
 const ToolMetadata = {
   mcpIdentity: z.object({ server: z.string(), tool: z.string() }).optional(),
@@ -57,7 +58,8 @@ const Block = openDiscriminatedUnion(
       name: z.string(),
       input: z.unknown().optional(),
       callId: ProviderCallId.optional(),
-      ...ToolMetadata
+      ...ToolMetadata,
+      mcpApp: BlockMcpApp.optional()
     }),
     z.object({
       type: z.literal('tool-result'),
@@ -195,7 +197,8 @@ const KnownItemBody = z.discriminatedUnion('kind', [
     state: z.string().min(1),
     // Open like `state`: an ending a newer build writes reads as the `state` beside it.
     endedAs: z.string().min(1).optional(),
-    output: BoundedPayload.optional()
+    output: BoundedPayload.optional(),
+    mcpApp: JournalMcpApp.optional()
   }),
   z.object({
     kind: z.literal('diff'),
