@@ -8,7 +8,7 @@ import { writeManagedScript } from './managed-hook-script-write'
 
 const SCRIPT = '#!/bin/sh\necho orca-managed-hook\n'
 
-describe('managed hook script write idempotence', () => {
+describe.skipIf(process.platform === 'win32')('managed hook script write idempotence', () => {
   it('writeManagedScript leaves an up-to-date script untouched instead of chmod-bumping ctime', () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-managed-hook-write-'))
     try {
@@ -43,6 +43,7 @@ describe('managed hook script write idempotence', () => {
     try {
       const scriptPath = join(dir, 'claude-hook.sh')
       writeFileSync(scriptPath, SCRIPT, { mode: 0o755 })
+      chmodSync(scriptPath, 0o755)
       const before = statSync(scriptPath).ctimeMs
       await expect(refreshManagedScriptIfPresent(scriptPath, SCRIPT)).resolves.toBe(true)
       expect(statSync(scriptPath).mode & 0o777).toBe(0o755)
