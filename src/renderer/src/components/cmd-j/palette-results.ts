@@ -20,6 +20,7 @@ import {
   paletteResultQualityClassRank,
   type PaletteResultQualityClass
 } from '../../../../shared/palette-match/match-quality'
+import type { PaletteFilterPredicate } from './palette-filter'
 
 export type CmdJSettingsResult = {
   id: string
@@ -31,6 +32,8 @@ export type CmdJSettingsResult = {
   targetSectionId?: string
   order: number
   configKeywords: string[]
+  /** Repo ID pinned by per-project (`repo-<id>`) pages; absent for global pages and group pages. */
+  repositoryId?: string
 }
 
 export type CmdJActionResult = CmdJQuickAction & {
@@ -158,7 +161,9 @@ export function buildCmdJSettingsResults(
       icon: section.icon,
       sectionId: section.id,
       order,
-      configKeywords: uniqueNormalizedCmdJPaletteKeywords(keywordParts(section, sectionTitles, t))
+      configKeywords: uniqueNormalizedCmdJPaletteKeywords(keywordParts(section, sectionTitles, t)),
+      // One Settings page per representative repo; group (`group-*`) and overview pages span repos.
+      ...(section.id.startsWith('repo-') ? { repositoryId: section.id.slice('repo-'.length) } : {})
     }
     const targetedResults = section.searchEntries
       .filter((entry) => entry.targetSectionId)
@@ -286,18 +291,29 @@ export function prepareCmdJMiddleQuery(query: string) {
 export function rankCmdJMiddleResults({
   query,
   settingsResults,
-  actionResults
+  actionResults,
+  filterPredicate
 }: {
   query: string
   settingsResults: readonly CmdJSettingsResult[]
   actionResults: readonly CmdJActionResult[]
+  /** Scoped to per-project (`repo-*`) pages; group and global pages stay unfiltered. */
+  filterPredicate?: PaletteFilterPredicate | null
 }): CmdJRankedMiddleResult[] {
   const prepared = prepareCmdJMiddleQuery(query)
   if (!prepared) {
     return []
   }
   const { normalizedQuery, queryTokens } = prepared
-  const settings = settingsResults
+  // A per-project page pinned to a filtered-out repo must not win by exact intent while the
+  // project's worktrees and project row are filtered away; other Settings pages keep matching.
+  const filteredSettings = filterPredicate
+    ? settingsResults.filter(
+        (result) =>
+          result.repositoryId === undefined || filterPredicate.matchesRepo(result.repositoryId)
+      )
+    : settingsResults
+  const settings = filteredSettings
   const actions = actionResults
   const actionVerbKeywords = actions.flatMap((action) => action.verbKeywords)
   const settingsConfigKeywords = settings.flatMap((setting) => setting.configKeywords)

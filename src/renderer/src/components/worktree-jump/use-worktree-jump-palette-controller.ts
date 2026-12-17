@@ -130,6 +130,7 @@ export function useWorktreeJumpPaletteController({
   const quickActions = useWorktreeJumpPaletteQuickActions({
     ...storeState,
     ...othersLocal,
+    ...filter,
     ...worktrees,
     ...openTabs,
     ...projectTargets

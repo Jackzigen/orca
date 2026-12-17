@@ -135,6 +135,8 @@ export type PaletteFilterPredicate = {
   matchesProjectRowKey: (rowKey: string) => boolean
   /** Project-group rows carry their own host stamp and belong to no single repo. */
   matchesGroupHostId: (hostId: ExecutionHostId) => boolean
+  /** Per-project Settings pages (`repo-<id>`) pin one repo; group/global pages never call this. */
+  matchesRepo: (repoId: string) => boolean
 }
 
 /** Return null for inactive filtering so callers can skip per-row predicate calls. */
@@ -195,6 +197,8 @@ export function buildPaletteFilterPredicate(
     },
     // Group headers belong to no repository; only host-only filters may retain them.
     matchesGroupHostId: (hostId) =>
-      selectedRepoIds === null && (!selectedHostIds || selectedHostIds.has(hostId))
+      selectedRepoIds === null && (!selectedHostIds || selectedHostIds.has(hostId)),
+    // A repo page is owned by every host holding that repo, so it tracks repoMatchesSelectedHost.
+    matchesRepo: repoMatchesSelectedHost
   }
 }

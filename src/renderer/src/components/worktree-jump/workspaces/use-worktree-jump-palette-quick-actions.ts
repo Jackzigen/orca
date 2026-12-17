@@ -21,6 +21,7 @@ import {
 } from '../../../../../shared/new-workspace/new-workspace-dialog-repo'
 import { resolveComposerActiveRepoId } from '@/lib/workspace/creation/new-workspace-composer-repo'
 import type { QuickActionPaletteItem, SettingsPaletteItem } from '../worktree-jump-palette-model'
+import type { WorktreeJumpPaletteFilter } from '../results/use-worktree-jump-palette-filter'
 import type { WorktreeJumpPaletteLocalState } from '../state/use-worktree-jump-palette-local-state'
 import type { WorktreeJumpPaletteOpenTabs } from '../tabs/use-worktree-jump-palette-open-tabs'
 import type { WorktreeJumpPaletteProjectTargets } from './use-worktree-jump-palette-project-targets'
@@ -51,7 +52,8 @@ type WorktreeJumpPaletteQuickActionsInput = WorktreeJumpPaletteStoreState &
   Pick<WorktreeJumpPaletteLocalState, 'activeGroupSnapshotRef' | 'deferredQuery'> &
   WorktreeJumpPaletteProjectTargets &
   Pick<WorktreeJumpPaletteWorktrees, 'isLoading'> &
-  Pick<WorktreeJumpPaletteOpenTabs, never>
+  Pick<WorktreeJumpPaletteOpenTabs, never> &
+  Pick<WorktreeJumpPaletteFilter, 'filterPredicate'>
 
 export function useWorktreeJumpPaletteQuickActions({
   openModal,
@@ -76,7 +78,8 @@ export function useWorktreeJumpPaletteQuickActions({
   settings,
   runtimeStatusByEnvironmentId,
   deferredQuery,
-  settingsResults
+  settingsResults,
+  filterPredicate
 }: WorktreeJumpPaletteQuickActionsInput) {
   const graphScope = useGitGraphScope(activeWorktreeId ?? '')
   const graphOwner = JSON.stringify([activeWorktreeId, graphScope?.route])
@@ -256,7 +259,8 @@ export function useWorktreeJumpPaletteQuickActions({
         const results = rankCmdJMiddleResults({
           query: deferredQuery,
           settingsResults,
-          actionResults: availableActions.actionResults
+          actionResults: availableActions.actionResults,
+          filterPredicate
         })
         const navigationAction = buildCmdJBrowserNavigationAction(deferredQuery)
         if (navigationAction?.isAvailable(availableActions.context).available) {
@@ -268,7 +272,7 @@ export function useWorktreeJumpPaletteQuickActions({
             : { id: `quick-action:${result.id}`, type: 'quick-action' as const, result }
         )
       }),
-    [availableActions, deferredQuery, listedDomainParserReady, settingsResults]
+    [availableActions, deferredQuery, filterPredicate, listedDomainParserReady, settingsResults]
   )
   return { prefetchCreateWorkspaceBaseForComposer, buildQuickActionContext, middleItems }
 }
