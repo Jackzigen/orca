@@ -55,18 +55,19 @@ export function AccountUsageUnavailable({ reason }: { reason?: string }): React.
 
 /** Muted placeholder for a reading that says nothing about ordinary requests (Fable only). */
 export function AccountUsageNotChecked({
-  provider = 'claude'
+  provider = 'claude',
+  title
 }: {
   provider?: ProviderRateLimits['provider']
+  /** Overrides the default "next run" tooltip when a not-checked row has its own reason. */
+  title?: string
 }): React.JSX.Element {
   const t = useTranslate()
-  const description = t(
-    'accounts.usageRead.updatesOnRun',
-    'Updates the next time {{agent}} runs.',
-    {
+  const description =
+    title ??
+    t('accounts.usageRead.updatesOnRun', 'Updates the next time {{agent}} runs.', {
       agent: getProviderDisplayName(provider)
-    }
-  )
+    })
   return (
     <span
       data-usage-not-checked

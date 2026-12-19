@@ -4,14 +4,16 @@ import type {
   InactiveAntigravityRead,
   InactiveAntigravityReadStatus
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { AccountUsageReading, AccountUsageUnavailable } from './AccountUsageGauge'
+import {
+  AccountUsageNotChecked,
+  AccountUsageReading,
+  AccountUsageUnavailable
+} from './AccountUsageGauge'
 
 type UnreadStatus = InactiveAntigravityReadStatus | undefined
 
 function unavailableReason(status: UnreadStatus, t: Translate): string | undefined {
   switch (status) {
-    case 'not-read':
-      return t('accounts.usageRead.notReadInactive', 'Updates when this account is active')
     case 'sign-in-hold':
       return t('accounts.usageRead.signInHold', 'Sign in to this account again to read its usage')
     case 'unsupported-sign-in':
@@ -20,6 +22,7 @@ function unavailableReason(status: UnreadStatus, t: Translate): string | undefin
       return t('accounts.usageRead.oldAgy', "Update agy to read this account's usage")
     case 'failed':
     case 'reading':
+    case 'not-read':
     case undefined:
       return undefined
   }
@@ -39,9 +42,17 @@ export function antigravityUnreadStatusResolver(
 /** An inactive Antigravity row without a reading: its read is in flight, or why it ended empty. */
 export function AntigravityUnreadUsage({ status }: { status: UnreadStatus }): React.JSX.Element {
   const t = useTranslate()
-  return status === 'reading' ? (
-    <AccountUsageReading />
-  ) : (
-    <AccountUsageUnavailable reason={unavailableReason(status, t)} />
-  )
+  if (status === 'reading') {
+    return <AccountUsageReading />
+  }
+  // macOS/Windows never probe inactive accounts (#68348); say so instead of implying a failed read.
+  if (status === 'not-read') {
+    return (
+      <AccountUsageNotChecked
+        provider="antigravity"
+        title={t('accounts.usageRead.notReadInactive', 'Updates when this account is active')}
+      />
+    )
+  }
+  return <AccountUsageUnavailable reason={unavailableReason(status, t)} />
 }

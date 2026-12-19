@@ -124,7 +124,11 @@ function buildFixture({
   }))
   const rateLimits = createEmptyRateLimitState({
     antigravity: activeLimits,
-    antigravityAccounts
+    antigravityAccounts,
+    // Mirrors the host on macOS/Windows, where inactive accounts are never probed (#68348).
+    inactiveAntigravityReads: antigravityAccounts
+      .filter((account) => !account.active && account.rateLimits === null)
+      .map((account) => ({ accountId: account.accountId, status: 'not-read' as const }))
   })
   const listedState: AntigravityAccountState = {
     accounts: accounts.map(makeSummary),
