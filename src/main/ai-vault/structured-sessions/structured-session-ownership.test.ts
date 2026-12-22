@@ -237,8 +237,23 @@ it('fails closed when cwd-changing launchers, flags, unknown scope, or non-Claud
         scopeB
       )
     ).rejects.toThrow('agent_session_conflict')
+    // A bare --resume opens Claude's picker, scoped to the cwd like --continue: dirB does not match.
+    await assertLegacyAiVaultResumeCommandAllowed('claude --resume', ensure, scopeB)
+    await assertLegacyAiVaultResumeCommandAllowed('claude -r', ensure, scopeB)
     await expect(
-      assertLegacyAiVaultResumeCommandAllowed('claude --resume', ensure, scopeB)
+      assertLegacyAiVaultResumeCommandAllowed('claude --resume', ensure)
+    ).rejects.toThrow('agent_session_conflict')
+    await expect(
+      assertLegacyAiVaultResumeCommandAllowed('claude --resume', ensure, {
+        cwd: dirA,
+        wslDistro: null
+      })
+    ).rejects.toThrow('agent_session_conflict')
+    await expect(
+      assertLegacyAiVaultResumeCommandAllowed('claude --resume -wother', ensure, scopeB)
+    ).rejects.toThrow('agent_session_conflict')
+    await expect(
+      assertLegacyAiVaultResumeCommandAllowed(`cd '${dirA}' && claude --resume`, ensure, scopeB)
     ).rejects.toThrow('agent_session_conflict')
     await expect(
       assertLegacyAiVaultResumeCommandAllowed('claude --continue', ensure)

@@ -65,25 +65,33 @@ export function parseClaudeResumeArgs(
   })
   // Combining --continue with another resume flag or --worktree cannot stay provably scoped to cwd.
   if (marker) {
+    // A bare --resume/-r opens Claude's picker, which lists only the cwd's sessions:
+    // scope the ownership check like --continue unless anything widens it.
+    if (marker.target === null && !hasContinue) {
+      return leavesClaudeCwdScope(folded) ? { target: null } : { target: null, scope: 'cwd' }
+    }
     return hasContinue ? { target: null } : marker
   }
   if (hasContinue) {
-    const leavesCwdScope = folded.some(
-      (token) =>
-        token === '-w' ||
-        token === '--worktree' ||
-        token.startsWith('--worktree=') ||
-        token === '--from-pr' ||
-        token.startsWith('--from-pr=') ||
-        token === '--teleport' ||
-        token.startsWith('--teleport=') ||
-        token === '--tmux' ||
-        (token.startsWith('-') &&
-          !token.startsWith('--') &&
-          token.length > 2 &&
-          /[wr]/.test(token.slice(1)))
-    )
-    return leavesCwdScope ? { target: null } : { target: null, scope: 'cwd' }
+    return leavesClaudeCwdScope(folded) ? { target: null } : { target: null, scope: 'cwd' }
   }
   return null
+}
+
+function leavesClaudeCwdScope(folded: readonly string[]): boolean {
+  return folded.some(
+    (token) =>
+      token === '-w' ||
+      token === '--worktree' ||
+      token.startsWith('--worktree=') ||
+      token === '--from-pr' ||
+      token.startsWith('--from-pr=') ||
+      token === '--teleport' ||
+      token.startsWith('--teleport=') ||
+      token === '--tmux' ||
+      (token.startsWith('-') &&
+        !token.startsWith('--') &&
+        token.length > 2 &&
+        /[wr]/.test(token.slice(1)))
+  )
 }
