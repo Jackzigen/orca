@@ -7,10 +7,8 @@ import { getMacDaemonSystemResolverHealth } from '../../health/daemon-health'
 import { getMacDaemonTccAttributionHealth } from '../../permissions/daemon-tcc-attribution'
 import { DaemonCrashLoopError } from '../../launch/daemon-respawn-throttle'
 import { isDaemonStaleForCurrentBundle } from '../../launch/daemon-bundle-staleness'
-import {
-  isDaemonGoneError,
-  isUnknownRequestTypeError
-} from '../../endpoint/identity/daemon-endpoint-errors'
+import { isUnknownRequestTypeError } from '../../endpoint/identity/daemon-endpoint-errors'
+import { errorForbidsRespawn } from './daemon-wedge-probe'
 import { DaemonPtyCheckpointPersistence } from '../checkpointing/daemon-pty-checkpoint-persistence'
 import type { DaemonRespawnReason } from './daemon-pty-adapter-options'
 import {
@@ -69,7 +67,9 @@ export abstract class DaemonPtyDaemonRecovery extends DaemonPtyCheckpointPersist
           ['token_file']
         )
       }
-      if (this.respawnAdoptionClosed || !this.respawnFn || !isDaemonGoneError(err)) {
+      if (
+        await errorForbidsRespawn(this.client, err, this.respawnAdoptionClosed, !!this.respawnFn)
+      ) {
         throw err
       }
       await this.respawnOnce()
