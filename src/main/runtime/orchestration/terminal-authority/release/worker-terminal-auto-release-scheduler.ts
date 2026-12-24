@@ -55,11 +55,15 @@ export class WorkerTerminalAutoReleaseScheduler {
 
   async releaseDue(): Promise<void> {
     try {
-      const claimed = this.runtime
-        .getOrchestrationDb()
-        .claimDueWorkerTerminalAutoReleases(Date.now(), (resource) =>
-          this.runtime.isWorkerAgentInTurn(resource)
-        )
+      const db = this.runtime.getOrchestrationDb()
+      // Suspended countdowns re-arm before the claim, so a turn signal that outlives its worker
+      // cannot park the close past every check.
+      db.restartSuspendedWorkerTerminalAutoReleases(Date.now(), (resource) =>
+        this.runtime.isWorkerAgentInTurn(resource)
+      )
+      const claimed = db.claimDueWorkerTerminalAutoReleases(Date.now(), (resource) =>
+        this.runtime.isWorkerAgentInTurn(resource)
+      )
       if (claimed > 0) {
         await reconcileRequestedWorkerTerminalReleases(this.runtime)
       }

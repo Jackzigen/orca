@@ -129,7 +129,7 @@ export function restartWorkerTerminalAutoRelease(
 }
 
 /** The automatic counterpart of a release request: it never overrides retention, keep or transfer.
- *  An agent in a turn when its deadline comes is suspended instead of claimed.
+ *  An agent in a turn when its deadline comes slides the deadline instead of being claimed.
  *  The kept deadline marks the request automatic until an explicit request clears it. */
 export function claimDueWorkerTerminalAutoReleases(
   this: OrchestrationDb,
@@ -150,9 +150,15 @@ export function claimDueWorkerTerminalAutoReleases(
   let claimed = 0
   for (const resource of due) {
     if (inTurn(resource)) {
-      if (resource.pane_key) {
-        this.suspendWorkerTerminalAutoRelease(resource.pane_key)
-      }
+      // Slide the deadline instead of clearing it: a turn signal that outlives its worker must
+      // not park the close where nothing re-checks it.
+      this.db
+        .prepare(
+          `UPDATE worker_terminal_resources
+              SET auto_release_at = ?, updated_at = datetime('now')
+            WHERE id = ? AND ${WORKER_TERMINAL_AUTO_RELEASE_LIVE_SQL}`
+        )
+        .run(toSqliteUtcTimestamp(nowMs + WORKER_AUTO_CLOSE_GRACE_MS), resource.id)
       continue
     }
     claimed += Number(
@@ -168,6 +174,46 @@ export function claimDueWorkerTerminalAutoReleases(
     )
   }
   return claimed
+}
+
+/** Re-arm settled workers whose countdown was suspended (deadline NULL) and whose turn signal can
+ *  no longer be observed; a session record that outlives its process otherwise parks the row
+ *  past every check. The re-armed deadline is due immediately, so the same pass can claim it. */
+export function restartSuspendedWorkerTerminalAutoReleases(
+  this: OrchestrationDb,
+  nowMs: number,
+  inTurn: (resource: WorkerTerminalResourceRow) => boolean = () => false
+): number {
+  if (this.workerAutoReleaseEnabled?.() === false) {
+    return 0
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: WORKER_TERMINAL_RESOURCE_COLUMN_LIST names every column of WorkerTerminalResourceRow.
+  const suspended = this.db
+    .prepare(
+      `SELECT ${WORKER_TERMINAL_RESOURCE_COLUMN_LIST} FROM worker_terminal_resources
+        WHERE auto_release_at IS NULL AND ${ARMED_SQL} AND ${OWNER_RELEASABLE_SQL}`
+    )
+    .all() as WorkerTerminalResourceRow[]
+  let restarted = 0
+  const deadline = toSqliteUtcTimestamp(nowMs)
+  for (const resource of suspended) {
+    if (inTurn(resource)) {
+      continue
+    }
+    restarted += Number(
+      this.db
+        .prepare(
+          `UPDATE worker_terminal_resources
+              SET auto_release_at = ?, updated_at = datetime('now')
+            WHERE id = ? AND auto_release_at IS NULL AND ${ARMED_SQL}`
+        )
+        .run(deadline, resource.id).changes
+    )
+  }
+  if (restarted > 0) {
+    this.workerTerminalAutoReleaseListener?.()
+  }
+  return restarted
 }
 
 /** A claimed close found its agent working again: back to suspended, output reference dropped. */
@@ -270,6 +316,7 @@ export type WorkerTerminalAutoReleaseMethods = {
   restartWorkerTerminalAutoRelease: typeof restartWorkerTerminalAutoRelease
   deferWorkerTerminalAutoRelease: typeof deferWorkerTerminalAutoRelease
   claimDueWorkerTerminalAutoReleases: typeof claimDueWorkerTerminalAutoReleases
+  restartSuspendedWorkerTerminalAutoReleases: typeof restartSuspendedWorkerTerminalAutoReleases
   admitWorkerChatReleaseClose: typeof admitWorkerChatReleaseClose
   nextWorkerTerminalAutoReleaseAtMs: typeof nextWorkerTerminalAutoReleaseAtMs
 }
@@ -284,6 +331,7 @@ export function attachWorkerTerminalAutoRelease(ctor: { prototype: object }): vo
     restartWorkerTerminalAutoRelease,
     deferWorkerTerminalAutoRelease,
     claimDueWorkerTerminalAutoReleases,
+    restartSuspendedWorkerTerminalAutoReleases,
     admitWorkerChatReleaseClose,
     nextWorkerTerminalAutoReleaseAtMs
   })
