@@ -47,6 +47,23 @@ import {
   getSetupUpdatePathHostId
 } from './project-host-setup-rpc'
 
+const SETUP_POLICY_VALUES = new Set(['run', 'skip', 'inherit'])
+const SETUP_STATES = ['ready', 'not-set-up', 'setting-up', 'error', 'unsupported'] as const
+const SETUP_METHODS = ['legacy-repo', 'imported-existing-folder', 'cloned', 'provisioned'] as const
+
+// `--setup` means a setup id here, but the global flag help and worktree/automation commands use it
+// for the run|skip|inherit setup policy; refuse the policy spelling instead of acting on a wrong id.
+function requireSetupIdFlag(flags: Map<string, string | boolean>): string {
+  const setupId = getRequiredStringFlag(flags, 'setup')
+  if (SETUP_POLICY_VALUES.has(setupId)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `--setup ${setupId} looks like a setup policy, but this command takes a setup id (see \`orca project setups\`). Setup policies belong to worktree create, automations and orchestration worker commands.`
+    )
+  }
+  return setupId
+}
+
 async function getResolvedHostId(
   flags: Map<string, string | boolean>,
   client: HandlerContext['client']
@@ -202,7 +219,7 @@ export const PROJECT_HANDLERS: Record<string, CommandHandler> = {
   'project setup-update': async ({ flags, client, cwd, json }) => {
     // An explicitly empty --path must fail: the update would report success while keeping the old path.
     const path = getPresentStringFlag(flags, 'path')
-    const setupId = getRequiredStringFlag(flags, 'setup')
+    const setupId = requireSetupIdFlag(flags)
     const kind = getOptionalRepoKind(flags)
     const hostId = await getOptionalSetupHostId(flags, client)
     const args: ProjectHostSetupUpdateArgs = {
@@ -239,7 +256,7 @@ export const PROJECT_HANDLERS: Record<string, CommandHandler> = {
       client,
       'projectHostSetup.delete',
       {
-        setupId: getRequiredStringFlag(flags, 'setup'),
+        setupId: requireSetupIdFlag(flags),
         hostId: await getOptionalSetupHostId(flags, client),
         force: flags.get('force') === true
       }
@@ -255,14 +272,9 @@ function getOptionalSetupState(
   if (state === undefined) {
     return undefined
   }
-  if (
-    state === 'ready' ||
-    state === 'not-set-up' ||
-    state === 'setting-up' ||
-    state === 'error' ||
-    state === 'unsupported'
-  ) {
-    return state
+  const validState = SETUP_STATES.find((v) => v === state)
+  if (validState) {
+    return validState
   }
   throw new RuntimeClientError(
     'invalid_argument',
@@ -293,13 +305,9 @@ function getOptionalSetupMethod(
   if (method === undefined) {
     return undefined
   }
-  if (
-    method === 'legacy-repo' ||
-    method === 'imported-existing-folder' ||
-    method === 'cloned' ||
-    method === 'provisioned'
-  ) {
-    return method
+  const validMethod = SETUP_METHODS.find((v) => v === method)
+  if (validMethod) {
+    return validMethod
   }
   throw new RuntimeClientError(
     'invalid_argument',

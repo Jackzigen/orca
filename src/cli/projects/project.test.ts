@@ -142,6 +142,47 @@ describe('project setup-update clearing flags', () => {
   })
 })
 
+describe('project setup-update --setup policy collision', () => {
+  it('refuses a setup-policy value in --setup instead of silently renaming the setup id', async () => {
+    const client = createClient()
+    const flags = new Map<string, string | boolean>([['setup', 'skip']])
+
+    await expect(
+      PROJECT_HANDLERS['project setup-update']!({ flags, client, cwd: CWD, json: true })
+    ).rejects.toThrow(/looks like a setup policy/i)
+    expect(
+      vi.mocked(client.call).mock.calls.some(([method]) => method === 'projectHostSetup.update')
+    ).toBe(false)
+  })
+
+  it('refuses a setup-policy value in --setup on setup-delete instead of deleting by the wrong id', async () => {
+    const client = createClient()
+    const flags = new Map<string, string | boolean>([['setup', 'inherit']])
+
+    await expect(
+      PROJECT_HANDLERS['project setup-delete']!({ flags, client, cwd: CWD, json: true })
+    ).rejects.toThrow(/looks like a setup policy/i)
+    expect(
+      vi.mocked(client.call).mock.calls.some(([method]) => method === 'projectHostSetup.delete')
+    ).toBe(false)
+  })
+
+  it.each(['run', 'skip', 'inherit'])(
+    'refuses the setup-policy value %s in --setup instead of silently targeting the wrong setup id',
+    async (policy) => {
+      const client = createClient()
+      const flags = new Map<string, string | boolean>([['setup', policy]])
+
+      await expect(
+        PROJECT_HANDLERS['project setup-update']!({ flags, client, cwd: CWD, json: true })
+      ).rejects.toThrow(/looks like a setup policy/i)
+      expect(
+        vi.mocked(client.call).mock.calls.some(([method]) => method === 'projectHostSetup.update')
+      ).toBe(false)
+    }
+  )
+})
+
 describe('project setup-update empty --path', () => {
   it('refuses an empty --path instead of reporting an update that leaves the setup path unchanged', async () => {
     const client = createClient()

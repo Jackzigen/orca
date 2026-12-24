@@ -16,6 +16,11 @@ const AGENT_ID_FLAG_HELP =
 const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
 
+const PROJECT_SETUP_UPDATE_ID_HELP =
+  '--setup <setup-id>      Project host setup id to update (`orca project setups` lists them)'
+const PROJECT_SETUP_DELETE_ID_HELP =
+  '--setup <setup-id>      Project host setup id to remove (`orca project setups` lists them)'
+
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
@@ -141,7 +146,11 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     force:
       '--force                Try to start anyway when serve refuses because an earlier start failed (see Notes)'
   },
+  'project setup-update': {
+    setup: PROJECT_SETUP_UPDATE_ID_HELP
+  },
   'project setup-delete': {
+    setup: PROJECT_SETUP_DELETE_ID_HELP,
     force:
       '--force                Remove the setup even if the project has open terminals or saved workspace details'
   },
