@@ -21,13 +21,13 @@ import {
   hostTestAttachParams,
   hostTestOperationId
 } from '../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
-import { newHomeChatOf } from '../../runtime/rpc/methods/bots-caller-home'
+import { newHomeChatOf } from '../../runtime/rpc/methods/bots/chats/caller-home'
 import { botChatSessions } from './bot-chat-session'
 import { saveBotHomeChange, type BotStore } from '../core/bot-controller-store'
 import { localBotHomeFilesystem } from '../workspaces/bot-home'
 import { applyBotUpdates } from '../../../shared/rpc-contract/bots-params'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { withInMemorySessions } from '../../runtime/construction/test-context/in-memory-session-store-fixture'
+import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 
 const ALICE = { accountId: 'acct-alice' }
 const BO = { accountId: 'acct-bo' }
@@ -147,7 +147,7 @@ describe('a Home Chat for each person', () => {
     }
     const root = mkdtempSync(join(tmpdir(), 'orca-bot-chat-session-'))
     botsRoot = root
-    const botStore: BotStore = {
+    const botStore: BotStore = partialRuntimeStore({
       getBots: () => [bot],
       saveBot: (next) => save(next),
       removeBot: () => false,
@@ -157,9 +157,8 @@ describe('a Home Chat for each person', () => {
       },
       getFolderWorkspaces: () => [],
       updateFolderWorkspace: () => null,
-      flushPendingOrThrowAsync: async () => {},
-      parts: withInMemorySessions({}).parts
-    }
+      flushPendingOrThrowAsync: async () => {}
+    })
     const chats = botChatSessions({
       bots: {
         list: () => [bot],
