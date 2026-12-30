@@ -26186,7 +26186,8 @@
       "notWritable": "{{target}} 에이전트가 메모를 받지 않았습니다.",
       "selectedSubmitFailed": "선택한 터미널에 메모가 이미 붙여넣어졌을 수 있지만 Orca가 제출하지 못했습니다.",
       "activeSubmitFailed": "활성 터미널에 메모가 이미 붙여넣어졌을 수 있지만 Orca가 제출하지 못했습니다.",
-      "notWritableSelection": "{{target}} 에이전트가 선택 영역을 받지 않았습니다."
+      "notWritableSelection": "{{target}} 에이전트가 선택 영역을 받지 않았습니다.",
+      "customCliUnavailable": "노트는 계속 편집할 수 있습니다. 사용 가능한 경우 내장 에이전트를 선택하세요."
     },
     "contextualTours": {
       "agentSessions": {
@@ -36987,7 +36988,9 @@
     "usage": {
       "blockedUntilReset": "{{window}} 한도가 {{duration}} 후 재설정될 때까지 차단됨",
       "blockedUntilResetUnknown": "{{window}} 한도가 재설정될 때까지 차단됨",
-      "cursorModelsPool": "Cursor 모델"
+      "cursorModelsPool": "Cursor 모델",
+      "limitReached": "{{limit}} 한도 도달 · {{usage}}",
+      "modelWeekly": "{{model}} 주간"
     }
   },
   "workspaceCleanup": {

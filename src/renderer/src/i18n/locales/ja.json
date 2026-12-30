@@ -26270,7 +26270,8 @@
       "notWritable": "{{target}} Agent はメモを受け付けませんでした。",
       "selectedSubmitFailed": "メモは選択中のターミナルにすでに貼り付けられている可能性がありますが、送信できませんでした。",
       "activeSubmitFailed": "メモはアクティブなターミナルにすでに貼り付けられている可能性がありますが、送信できませんでした。",
-      "notWritableSelection": "{{target}} Agent は選択範囲を受け付けませんでした。"
+      "notWritableSelection": "{{target}} Agent は選択範囲を受け付けませんでした。",
+      "customCliUnavailable": "ノートは引き続き編集できます。利用可能な場合は組み込みエージェントを選択してください。"
     },
     "crash": {
       "report": {
@@ -36958,7 +36959,9 @@
     "usage": {
       "blockedUntilReset": "{{window}} の上限が {{duration}} 後にリセットされるまでブロック中",
       "blockedUntilResetUnknown": "{{window}} の上限がリセットされるまでブロック中",
-      "cursorModelsPool": "Cursor モデル"
+      "cursorModelsPool": "Cursor モデル",
+      "limitReached": "{{limit}} の上限に達しました · {{usage}}",
+      "modelWeekly": "{{model}} 週間"
     }
   },
   "workspaceCleanup": {

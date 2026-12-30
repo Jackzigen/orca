@@ -26627,7 +26627,8 @@
       "notWritable": "El agente {{target}} no aceptó las notas.",
       "selectedSubmitFailed": "Puede que las notas ya estén pegadas en el terminal seleccionado, pero Orca no pudo enviarlas.",
       "activeSubmitFailed": "Puede que las notas ya estén pegadas en el terminal activo, pero Orca no pudo enviarlas.",
-      "notWritableSelection": "El agente {{target}} no aceptó la selección."
+      "notWritableSelection": "El agente {{target}} no aceptó la selección.",
+      "customCliUnavailable": "Tus notas siguen siendo editables. Elige un agente integrado si hay uno disponible."
     },
     "contextualTours": {
       "agentSessions": {
@@ -37651,7 +37652,9 @@
     "usage": {
       "blockedUntilReset": "Bloqueado hasta que el límite ({{window}}) se restablezca en {{duration}}",
       "blockedUntilResetUnknown": "Bloqueado hasta que el límite ({{window}}) se restablezca",
-      "cursorModelsPool": "Modelos de Cursor"
+      "cursorModelsPool": "Modelos de Cursor",
+      "limitReached": "Límite de {{limit}} alcanzado · {{usage}}",
+      "modelWeekly": "{{model}} semanal"
     }
   },
   "workspaceCleanup": {

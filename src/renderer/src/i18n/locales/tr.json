@@ -27652,7 +27652,8 @@
       "notWritable": "Ajan ({{target}}) notları kabul etmedi.",
       "selectedSubmitFailed": "Notlar seçilen terminale yapıştırılmış olabilir ancak Orca bunları gönderemedi.",
       "activeSubmitFailed": "Notlar etkin terminale yapıştırılmış olabilir ancak Orca bunları gönderemedi.",
-      "notWritableSelection": "Ajan ({{target}}) seçilen içeriği kabul etmedi."
+      "notWritableSelection": "Ajan ({{target}}) seçilen içeriği kabul etmedi.",
+      "customCliUnavailable": "Notlarınız düzenlenebilir durumda kalır. Mümkünse yerleşik bir ajan seçin."
     },
     "notes": {
       "sendButton": {
@@ -36988,7 +36989,9 @@
     "usage": {
       "blockedUntilReset": "Sınır ({{window}}) {{duration}} içinde sıfırlanana kadar engellendi",
       "blockedUntilResetUnknown": "Sınır ({{window}}) sıfırlanana kadar engellendi",
-      "cursorModelsPool": "Cursor Modelleri"
+      "cursorModelsPool": "Cursor Modelleri",
+      "limitReached": "{{limit}} sınırına ulaşıldı · {{usage}}",
+      "modelWeekly": "{{model}} haftalık"
     }
   },
   "workspaceCleanup": {

@@ -27578,7 +27578,8 @@
       "notWritable": "{{target}}代理程式未接受備註。",
       "selectedSubmitFailed": "備註可能已貼到所選的終端機中，但 Orca 無法送出。",
       "activeSubmitFailed": "備註可能已貼到作用中的終端機中，但 Orca 無法送出。",
-      "notWritableSelection": "{{target}}代理程式未接受選取內容。"
+      "notWritableSelection": "{{target}}代理程式未接受選取內容。",
+      "customCliUnavailable": "備註仍可編輯。如有內建 Agent 可選，請改用內建 Agent。"
     },
     "crash": {
       "report": {
@@ -37106,7 +37107,9 @@
     "usage": {
       "blockedUntilReset": "已封鎖，{{window}} 限額將在 {{duration}} 後重設",
       "blockedUntilResetUnknown": "已封鎖，直到 {{window}} 限額重設",
-      "cursorModelsPool": "Cursor 模型"
+      "cursorModelsPool": "Cursor 模型",
+      "limitReached": "已達 {{limit}} 上限 · {{usage}}",
+      "modelWeekly": "{{model}} 每週"
     }
   },
   "wslHostWindowsDriveFolder": {

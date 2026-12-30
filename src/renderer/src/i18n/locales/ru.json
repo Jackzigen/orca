@@ -28563,7 +28563,8 @@
       "notWritable": "Заметки не доставлены: {{target}} агент их не принял.",
       "selectedSubmitFailed": "Возможно, заметки уже вставлены в выбранный терминал, но Orca не удалось их отправить.",
       "activeSubmitFailed": "Возможно, заметки уже вставлены в активный терминал, но Orca не удалось их отправить.",
-      "notWritableSelection": "Выделенный фрагмент не доставлен: {{target}} агент его не принял."
+      "notWritableSelection": "Выделенный фрагмент не доставлен: {{target}} агент его не принял.",
+      "customCliUnavailable": "Ваши заметки остаются редактируемыми. Выберите встроенный агент, если он доступен."
     },
     "dictation": {
       "stoppedAfterSilenceSeconds": "Остановлено после {{seconds}} с тишины",
@@ -38304,7 +38305,9 @@
     "usage": {
       "blockedUntilReset": "Заблокировано до сброса лимита {{window}} через {{duration}}",
       "blockedUntilResetUnknown": "Заблокировано до сброса лимита {{window}}",
-      "cursorModelsPool": "Модели Cursor"
+      "cursorModelsPool": "Модели Cursor",
+      "limitReached": "Достигнут лимит {{limit}} · {{usage}}",
+      "modelWeekly": "{{model}} за неделю"
     }
   },
   "files": {

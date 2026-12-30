@@ -27498,7 +27498,8 @@
       "notWritable": "L'agent {{target}} n'a pas accepté les notes.",
       "selectedSubmitFailed": "Les notes sont peut-être déjà collées dans le terminal sélectionné, mais Orca n'a pas pu les envoyer.",
       "activeSubmitFailed": "Les notes sont peut-être déjà collées dans le terminal actif, mais Orca n'a pas pu les envoyer.",
-      "notWritableSelection": "L'agent {{target}} n'a pas accepté la sélection."
+      "notWritableSelection": "L'agent {{target}} n'a pas accepté la sélection.",
+      "customCliUnavailable": "Vos notes restent modifiables. Choisissez un agent intégré si disponible."
     },
     "crash": {
       "report": {
@@ -37651,7 +37652,9 @@
     "usage": {
       "blockedUntilReset": "Bloqué jusqu’à la réinitialisation de la limite ({{window}}) dans {{duration}}",
       "blockedUntilResetUnknown": "Bloqué jusqu’à la réinitialisation de la limite ({{window}})",
-      "cursorModelsPool": "Modèles Cursor"
+      "cursorModelsPool": "Modèles Cursor",
+      "limitReached": "Limite {{limit}} atteinte · {{usage}}",
+      "modelWeekly": "{{model}} hebdomadaire"
     }
   },
   "workspaceCleanup": {
